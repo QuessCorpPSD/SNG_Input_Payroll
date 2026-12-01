@@ -485,5 +485,14 @@ export class EmployeeAddComponent {
       data: { rowData: this.rowData }
     });
   }
+  STATSDetailsOpen() {
+    this.dialog.open(EmployeeSalarydetailsComponent, {
+      width: '65%',
+      height: '78vh',
+      disableClose: true,
+      data: { rowData: this.rowData }
+    });
+  }
+
 
 }
