@@ -11,6 +11,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { IreportService } from '../../../Repository/Reports/Ireportservice';
 import { IRFormService } from '../../../Service/Reports/IR-form.service';
 import { PdfService } from '../../../Service/pdf.service';
+import { finalize } from 'rxjs';
 
 type RawRow = Record<string, any>;
 
@@ -253,7 +254,7 @@ export class IRFormReportComponent {
         alert('Please select Month');
         return;
       }
-      
+
     }
 
     // IR8A requires only Year
@@ -269,22 +270,24 @@ export class IRFormReportComponent {
 
     if (this.formName === 'IR8A') {
 
-      this.irservice.generate8APdf(
-        String(employeeId),
-        String(this.Year)
-      ).then((res: any) => {
-
-        this.isLoading = false;
-
-        if (res) {
-          alert(`${this.formName} file downloaded successfully`);
-        }
-
-      }).catch((err) => {
-        this.isLoading = false;
-        console.error(err);
-        // alert('Failed to download IR8A file');
-      });
+      this.irservice.generate8APdf(String(employeeId),
+        String(this.Year))
+        .pipe(
+          finalize(() => {
+            this.isLoading = false;
+          })
+        )
+        .subscribe({
+          next: (response) => {
+            this.downloadPdf(
+              response,
+              `IR8A_${this.Year}_${employeeId}.pdf`
+            );
+          },
+          error: (error) => {
+            console.error('Error downloading invoice:', error);
+          }
+        });
 
     }
     else if (this.formName === 'IR21') {
@@ -308,30 +311,32 @@ export class IRFormReportComponent {
       });
     }
   }
-  // Download(employeeId: number, type) {
-  //   this.isLoading = true;
-  //   if (type == 'IR8A') {
-  //     this.irservice.generate8APdf(String(employeeId)).then((res: any) => {
-  //       if (res) {
-  //         alert(type + ' file downloaded successfully')
-  //         this.isLoading = false;
-  //       } else {
-  //         this.isLoading = false;
-  //       }
-  //     });
-  //   } else {
-  //     this.irservice.generatePdf(String(employeeId)).then((res) => {
-  //       if (res) {
-  //         alert(type + ' file downloaded successfully')
-  //         this.isLoading = false;
-  //       } else {
-  //         this.isLoading = false;
-  //       }
-  //     });
-  //   }
+  downloadPdf(response: any, fallbackFileName: string) {
+    const contentDisposition =
+      response.headers.get('Content-Disposition');
 
-  // }
+    let fileName = fallbackFileName;
 
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="?([^"]+)"?/i);
 
+      if (match?.[1]) {
+        fileName = match[1];
+      }
+    }
+
+    const blob = new Blob([response.body!], {
+      type: 'application/pdf'
+    });
+
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = fileName;
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+  }
 
 }

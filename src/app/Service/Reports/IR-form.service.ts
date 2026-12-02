@@ -1,6 +1,6 @@
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { APIResponse } from '../../Models/apiresponse';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -21,6 +21,11 @@ export class IRFormService implements IIRformService {
 
     DownloadForm(EmployeeId: string): Observable<APIResponse> {
         return this.http.get<APIResponse>(this.environment.apiUrl + 'PayslipReport/DownloadPayslip/' + EmployeeId);
+    }
+
+    generate8APdf(EmployeeId: string, Year: string): Observable<HttpResponse<Blob>> {
+        const url = `${this.environment.apiUrl}IR/GetIR8ADetail/${EmployeeId}/${Year}`;
+        return this.http.get(url, { responseType: 'blob', observe: 'response' });
     }
 
     async generatePdf(
@@ -371,136 +376,136 @@ export class IRFormService implements IIRformService {
         return true;
     }
 
-    async generate8APdf(
-        id: any,
-        year: string
-    ) {
-        try {
+    // async generate8APdf(
+    //     id: any,
+    //     year: string
+    // ) {
+    //     try {
 
-            const apiResponse = await fetch(
-                `${this.environment.apiUrl}IR/GetIR8ADetail/${id}/${year}`
-            ).then(res => {
-                if (!res.ok) throw new Error('API failed');
-                return res.json();
-            });
+    //         const apiResponse = await fetch(
+    //             `${this.environment.apiUrl}IR/GetIR8ADetail/${id}/${year}`
+    //         ).then(res => {
+    //             if (!res.ok) throw new Error('API failed');
+    //             return res.json();
+    //         });
 
-            const raw = apiResponse?.Data?.data?.Table0?.[0];
-            if (!raw) throw new Error('No data found');
-            // 🔹 Helpers
-            const str = (val: any) => (val !== null && val !== undefined && val !== '' ? String(val) : '');
+    //         const raw = apiResponse?.Data?.data?.Table0?.[0];
+    //         if (!raw) throw new Error('No data found');
+    //         // 🔹 Helpers
+    //         const str = (val: any) => (val !== null && val !== undefined && val !== '' ? String(val) : '');
 
-            const formatDate = (iso: string) => {
-                if (!iso) return '';
-                const d = new Date(iso);
-                return isNaN(d.getTime())
-                    ? ''
-                    : `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-            };
+    //         const formatDate = (iso: string) => {
+    //             if (!iso) return '';
+    //             const d = new Date(iso);
+    //             return isNaN(d.getTime())
+    //                 ? ''
+    //                 : `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    //         };
 
-            // 🔹 Mapping (API → PDF fields)
-            const staticData: Record<string, any> = {
-                'tax ref no': str(raw.Employers_Tax_Ref_No),
-                'nric/fin': str(raw.Employees_Tax_Ref_No),
-                'fullname_nric': str(raw.First_Name),
-                'DOB': formatDate(raw.Date_Of_Birth),
-                // 'gender': str(raw.Gender),
-                'residential_address': str(raw.Residential_Address),
-                'designation': str(raw.Designation_Name),
-                'Bank_name': str(raw.Bank_Name),
-                'date_commencement': formatDate(raw.Date_Of_Joining),
-                'date_Cessation': formatDate(raw.Date_of_Cessation),
+    //         // 🔹 Mapping (API → PDF fields)
+    //         const staticData: Record<string, any> = {
+    //             'tax ref no': str(raw.Employers_Tax_Ref_No),
+    //             'nric/fin': str(raw.Employees_Tax_Ref_No),
+    //             'fullname_nric': str(raw.First_Name),
+    //             'DOB': formatDate(raw.Date_Of_Birth),
+    //             // 'gender': str(raw.Gender),
+    //             'residential_address': str(raw.Residential_Address),
+    //             'designation': str(raw.Designation_Name),
+    //             'Bank_name': str(raw.Bank_Name),
+    //             'date_commencement': formatDate(raw.Date_Of_Joining),
+    //             'date_Cessation': formatDate(raw.Date_of_Cessation),
 
-                // Salary
-                'gross_salary': str(raw.Gross_Salary) || '0',
-                'bonus': str(raw.Bonus) || '0',
-                'director_fee': str(raw.Director_fees) || '0',
-                'allowance': str(raw.Others_Others_Allowances) || '0',
-                'gross_commission': str(raw.Others_Gross_Commission) || '0',
-                'Lump_sum': str(raw.Others_Lump_sum_payment) || '0',
-                'pension': str(raw.Name_of_Designated_Pension_Provident_Fund) || '0',
-                'compensation_loss': str(raw.Remission_Amount_of_Income) || '0',
+    //             // Salary
+    //             'gross_salary': str(raw.Gross_Salary) || '0',
+    //             'bonus': str(raw.Bonus) || '0',
+    //             'director_fee': str(raw.Director_fees) || '0',
+    //             'allowance': str(raw.Others_Others_Allowances) || '0',
+    //             'gross_commission': str(raw.Others_Gross_Commission) || '0',
+    //             'Lump_sum': str(raw.Others_Lump_sum_payment) || '0',
+    //             'pension': str(raw.Name_of_Designated_Pension_Provident_Fund) || '0',
+    //             'compensation_loss': str(raw.Remission_Amount_of_Income) || '0',
 
-                // Declaration date split
-                'dir_dd': formatDate(raw.Declaration_Date)?.split('-')[0] || '',
-                'dir_mm': formatDate(raw.Declaration_Date)?.split('-')[1] || '',
-                'dir_yy': formatDate(raw.Declaration_Date)?.split('-')[2] || '',
+    //             // Declaration date split
+    //             'dir_dd': formatDate(raw.Declaration_Date)?.split('-')[0] || '',
+    //             'dir_mm': formatDate(raw.Declaration_Date)?.split('-')[1] || '',
+    //             'dir_yy': formatDate(raw.Declaration_Date)?.split('-')[2] || '',
 
-                // Contributions
-                'contribution': str(raw.Contributions_made_by_employer_to_any_Pension_Provident_Fund) || '0',
-                'excess_contribution': str(raw.Excess_Voluntary_contribution_to_CPF_by_employer) || '0',
+    //             // Contributions
+    //             'contribution': str(raw.Contributions_made_by_employer_to_any_Pension_Provident_Fund) || '0',
+    //             'excess_contribution': str(raw.Excess_Voluntary_contribution_to_CPF_by_employer) || '0',
 
-                // Gains
-                'profit_gain_1': str(raw.Gains_profits_under_S10_a) || '0',
-                'profit_gain_2': str(raw.Gains_profits_under_S10_g) || '0',
-                'value_benifit': str(raw.Value_of_Benefits_in_kind) || '0',
+    //             // Gains
+    //             'profit_gain_1': str(raw.Gains_profits_under_S10_a) || '0',
+    //             'profit_gain_2': str(raw.Gains_profits_under_S10_g) || '0',
+    //             'value_benifit': str(raw.Value_of_Benefits_in_kind) || '0',
 
-                'total_items': str(raw.TOTAL_of_items_d1_to_d8) || '0',
+    //             'total_items': str(raw.TOTAL_of_items_d1_to_d8) || '0',
 
-                // Tax
-                'tax_partially': str(raw.tax_is_partially_borne_by_employer) || '0',
-                'fixed_amount': str(raw.fixed_amount_of_tax_is_borne_by_employee) || '0',
+    //             // Tax
+    //             'tax_partially': str(raw.tax_is_partially_borne_by_employer) || '0',
+    //             'fixed_amount': str(raw.fixed_amount_of_tax_is_borne_by_employee) || '0',
 
-                // CPF / Donations
-                'cpf_employee': str(raw.Employees_Compulsory_contribution) || '0',
-                'donation_deduct': str(raw.Donations_deducted_from_salaries) || '0',
-                'contribute_salary': str(raw.Mosque_Building_Fund) || '0',
-                'LIC_PREMIUM': str(raw.Life_Insurance_premiums) || '0',
+    //             // CPF / Donations
+    //             'cpf_employee': str(raw.Employees_Compulsory_contribution) || '0',
+    //             'donation_deduct': str(raw.Donations_deducted_from_salaries) || '0',
+    //             'contribute_salary': str(raw.Mosque_Building_Fund) || '0',
+    //             'LIC_PREMIUM': str(raw.Life_Insurance_premiums) || '0',
 
-                // Declaration
-                'DEC_NAME': str(raw.Client_Name),
-                'dec_address': str(raw.BillingAddress),
-                'dec_authorised_name': str(raw.Name_of_authorised_person),
-                'dec_designation': str(raw.Designation),
-                'dec_telno': str(raw.Tel_No),
+    //             // Declaration
+    //             'DEC_NAME': str(raw.Client_Name),
+    //             'dec_address': str(raw.BillingAddress),
+    //             'dec_authorised_name': str(raw.Name_of_authorised_person),
+    //             'dec_designation': str(raw.Designation),
+    //             'dec_telno': str(raw.Tel_No),
 
-                'signature': str(raw.First_Name),
-                'Dec_Date': formatDate(raw.Declaration_Date),
+    //             'signature': str(raw.First_Name),
+    //             'Dec_Date': formatDate(raw.Declaration_Date),
 
-                'Fund_name': str(raw.Name_of_Designated_Pension_Provident_Fund),
+    //             'Fund_name': str(raw.Name_of_Designated_Pension_Provident_Fund),
 
 
-            };
+    //         };
 
-            // 🔹 Load PDF template
-            const pdfBytes = await fetch('assets/files/IR8A.pdf').then(res => res.arrayBuffer());
+    //         // 🔹 Load PDF template
+    //         const pdfBytes = await fetch('assets/files/IR8A.pdf').then(res => res.arrayBuffer());
 
-            const pdfDoc = await PDFDocument.load(pdfBytes);
-            const form = pdfDoc.getForm();
-            const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    //         const pdfDoc = await PDFDocument.load(pdfBytes);
+    //         const form = pdfDoc.getForm();
+    //         const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
-            // 🔹 Fill all fields dynamically
-            Object.keys(staticData).forEach(key => {
-                try {
-                    const field = form.getTextField(key);
-                    field.setText(staticData[key] ?? '');
-                    field.acroField.setDefaultAppearance(`/Helv 7 Tf 0 g`);
-                    field.updateAppearances(font);
-                } catch {
-                    // field not found → ignore
-                }
-            });
+    //         // 🔹 Fill all fields dynamically
+    //         Object.keys(staticData).forEach(key => {
+    //             try {
+    //                 const field = form.getTextField(key);
+    //                 field.setText(staticData[key] ?? '');
+    //                 field.acroField.setDefaultAppearance(`/Helv 7 Tf 0 g`);
+    //                 field.updateAppearances(font);
+    //             } catch {
+    //                 // field not found → ignore
+    //             }
+    //         });
 
-            // 🔹 Flatten PDF
-            form.flatten();
+    //         // 🔹 Flatten PDF
+    //         form.flatten();
 
-            // 🔹 Save & Download
-            const finalPdf = await pdfDoc.save();
-            const blob = new Blob([new Uint8Array(finalPdf)], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
+    //         // 🔹 Save & Download
+    //         const finalPdf = await pdfDoc.save();
+    //         const blob = new Blob([new Uint8Array(finalPdf)], { type: 'application/pdf' });
+    //         const url = URL.createObjectURL(blob);
 
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `IR8A-${staticData['fullname_nric']}.pdf`;
-            a.click();
+    //         const a = document.createElement('a');
+    //         a.href = url;
+    //         a.download = `IR8A-${staticData['fullname_nric']}.pdf`;
+    //         a.click();
 
-            URL.revokeObjectURL(url);
+    //         URL.revokeObjectURL(url);
 
-            console.log('✅ PDF Generated Successfully');
+    //         console.log('✅ PDF Generated Successfully');
 
-        } catch (err) {
-            console.error('❌ PDF Generation Failed:', err);
-        }
-    }
+    //     } catch (err) {
+    //         console.error('❌ PDF Generation Failed:', err);
+    //     }
+    // }
 
     bindYear(): Observable<APIResponse> {
         return this.http.get<APIResponse>(this.environment.apiUrl + 'IR/GetLastThreeYear/');
