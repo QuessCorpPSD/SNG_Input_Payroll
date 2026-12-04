@@ -144,6 +144,7 @@ export class EmployeeService implements IEmployeeservice {
       payload,
     );
   }
+
   SalarySearch(Employeeid: any,): Observable<APIResponse> {
     return this.http.get<APIResponse>(
       this.env.apiUrl + 'Employee/SearchSalary/' + Employeeid);
@@ -158,5 +159,17 @@ export class EmployeeService implements IEmployeeservice {
     return this.http.get<APIResponse>(
       this.env.apiUrl + 'Employee/GetLegalEntity');
   }
+  AddSTATSsave(payload: FormData): Observable<APIResponse> {
+    return this.http.post<APIResponse>(
+      this.env.apiUrl + 'Employee/STATSUpdate',
+      payload,
+    );
+  }
 
+  DownloadFileAttachment(filePath: string): Observable<APIResponse> {
+    const url = `${this.env.apiUrl}Common/DownloadFileAttachment`;
+    return this.http.get<APIResponse>(url, {
+      params: { filePath }
+    });
+  }
 }

@@ -21,89 +21,77 @@
                         <option *ngFor="let rf of statstype" [value]="rf.spr_status_id">{{
                             rf.spr_status }}</option>
                     </select>
+                    <small class="text-danger"
+                        *ngIf="submitted && STATSEmployeeForm.get('STATS_Type')?.hasError('required')">
+                        Please select STATS Type.
+                    </small>
                 </div>
 
                 <!-- Designation -->
                 <div class="col-md-4">
-                    <label class="form-label text-muted small">Designation<span style="color:red">*</span></label>
-                    <input class="form-control form-control-sm" formControlName="designation">
-
-                    <small *ngIf="STATSEmployeeForm.get('designation')?.invalid &&
-                                  (STATSEmployeeForm.get('designation')?.touched || submitted)" style="color:red">
-                        Designation is required
-                    </small>
-                </div>
-
-                <!-- Billing Designation -->
-                <div class="col-md-4" style="display: none;">
-                    <label class="form-label text-muted small">Billing Designation<span
+                    <label class="form-label text-muted small">Contribution Amount<span
                             style="color:red">*</span></label>
-                    <input class="form-control form-control-sm" formControlName="billingDesignation">
-
-                    <small *ngIf="STATSEmployeeForm.get('billingDesignation')?.invalid &&
-                                  (STATSEmployeeForm.get('billingDesignation')?.touched || submitted)"
-                        style="color:red">
-                        Billing Designation is required
+                    <input class="form-control form-control-sm" formControlName="Contribution_Amount"
+                        (input)="allowNumbersOnly($event)" maxlength="3">
+                    <small class="text-danger"
+                        *ngIf="submitted && STATSEmployeeForm.get('Contribution_Amount')?.hasError('required')">
+                        Please enter Contribution Amount.
                     </small>
                 </div>
-
-
-
-                <!-- Experience -->
                 <div class="col-md-4">
-                    <label class="form-label text-muted small">Experience<span style="color:red">*</span></label>
-
-                    <input class="form-control form-control-sm" formControlName="experience" type="text" maxlength="10"
-                        onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode === 46">
-
-                    <small *ngIf="STATSEmployeeForm.get('experience')?.invalid &&
-                                  (STATSEmployeeForm.get('experience')?.touched || submitted)" style="color:red">
-                        Experience is required
+                    <label class="form-label text-muted small">Attachment<span style="color:red">*</span></label>
+                    <input type="file" #fileInput (change)="onFileSelected($event)" class="file-input" />
+                    <small class="text-danger"
+                        *ngIf="submitted && !isOptout && !selectedFile && !rowData?.STATS_Document_Path">
+                        Please select Attachment.
                     </small>
                 </div>
             </div>
 
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
-                    <label class="form-label text-muted small">Start Date<span style="color:red">*</span></label>
-                    <input class="form-control form-control-sm" type="date" formControlName="startDate">
-
-                    <small *ngIf="STATSEmployeeForm.get('startDate')?.invalid &&
-                                  (STATSEmployeeForm.get('startDate')?.touched || submitted)" style="color:red">
-                        Start Date is required
+                    <label class="form-label text-muted small">Effective From Date<span
+                            style="color:red">*</span></label>
+                    <input class="form-control form-control-sm" type="date" formControlName="Effective_FromDate">
+                    <small class="text-danger"
+                        *ngIf="submitted && STATSEmployeeForm.get('Effective_FromDate')?.hasError('required')">
+                        Please select Effective From Date.
                     </small>
                 </div>
-
                 <div class="col-md-4">
-                    <label class="form-label text-muted small">End Date<span style="color:red">*</span></label>
-                    <input class="form-control form-control-sm" type="date" formControlName="endDate">
-
-                    <small *ngIf="STATSEmployeeForm.get('endDate')?.invalid &&
-                                  (STATSEmployeeForm.get('endDate')?.touched || submitted)" style="color:red">
-                        End Date is required
+                    <label class="form-label text-muted small">Effective To Date<span style="color:red">*</span></label>
+                    <input class="form-control form-control-sm" type="date" formControlName="Effective_ToDate">
+                    <small class="text-danger"
+                        *ngIf="submitted && STATSEmployeeForm.get('Effective_ToDate')?.hasError('required')">
+                        Please select Effective To Date.
                     </small>
                 </div>
+                <div class="col-md-4" *ngIf="rowData?.STATS_Document_Path?.trim()">
+                    <label class="form-label text-muted small">
+                        Existing Attachment
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="downloadAttachment()">
+                        <i class="fa fa-download"></i>
+                        Download Attachment
+                    </button>
 
+                </div>
             </div>
-
         </mat-card-content>
 
         <mat-card-footer class="footer">
             <div class="d-flex justify-content-end mt-3">
                 <div class="btn-1"
                     style="display:flex; justify-content:flex-end; gap:10px; width:100%; padding-right:7px;">
-
                     <button type="button"
                         style="border:none; border-radius:7px; width:80px; height:30px; cursor:pointer; background-color:#f0f0f0;"
                         (click)="onClose()">
                         Cancel
                     </button>
-
                     <button type="submit" (click)="onSubmit()"
                         style="border:none; border-radius:7px; width:80px; height:30px; cursor:pointer; background-color:blue; color:white;">
                         Save
                     </button>
-
                 </div>
             </div>
         </mat-card-footer>
