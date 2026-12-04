@@ -20,6 +20,7 @@ import { APIResponse } from '../../../Models/apiresponse';
 import { EmployeeService } from '../../../Service/CUSTOMER/employee.service';
 import { IEmployeeservice } from '../../../Repository/customer/Iemployee';
 import { AlertpopupComponent } from '../../../common/alertpopup/alertpopup.component';
+import { EmployeeStatsDetailsComponent } from '../employee-stats-details/employee-stats-details.component';
 export const Pay_TOKEN = new InjectionToken<IEmployeeservice>('Pay_TOKEN');
 
 
@@ -447,7 +448,7 @@ export class EmployeeAddComponent {
   ContactdetailsOpen() {
     this.dialog.open(EmployeeContactdetailsComponent, {
       width: '50%',
-      height: '43vh',
+      height: '46.2vh',
       disableClose: true,
       data: { rowData: this.rowData }
     });
@@ -455,7 +456,7 @@ export class EmployeeAddComponent {
   PersonaldetailsOpen() {
     this.dialog.open(EmployeePersonaldetailComponent, {
       width: '50%',
-      height: '55vh',
+      height: '59.9vh',
       disableClose: true,
       data: { rowData: this.rowData }
     });
@@ -464,7 +465,7 @@ export class EmployeeAddComponent {
   BankdetailsOpen() {
     this.dialog.open(EmployeeBankdetailsComponent, {
       width: '50%',
-      height: '80vh',
+      height: '87.2vh',
       disableClose: true,
       data: { rowData: this.rowData }
     });
@@ -472,7 +473,7 @@ export class EmployeeAddComponent {
   PreviousemployementOpen() {
     this.dialog.open(EmployeePreviousemploymentComponent, {
       width: '60%',
-      height: '43vh',
+      height: '46.2vh',
       disableClose: true,
       data: { rowData: this.rowData }
     });
@@ -485,5 +486,14 @@ export class EmployeeAddComponent {
       data: { rowData: this.rowData }
     });
   }
+  STATSDetailsOpen() {
+    this.dialog.open(EmployeeStatsDetailsComponent, {
+      width: '65%',
+      height: '46.2vh',
+      disableClose: true,
+      data: { rowData: this.rowData }
+    });
+  }
+
 
 }

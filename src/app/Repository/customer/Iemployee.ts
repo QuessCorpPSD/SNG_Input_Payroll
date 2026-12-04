@@ -33,4 +33,6 @@ export interface IEmployeeservice {
     SalarySearch(Employeeid: any,): Observable<APIResponse>;
     GetInvoiceLegalEntity(): Observable<APIResponse>;
     Getworkpass(): Observable<APIResponse>;
+    AddSTATSsave(payload: FormData): Observable<APIResponse>;
+    DownloadFileAttachment(filePath: string): Observable<APIResponse>;
 }
