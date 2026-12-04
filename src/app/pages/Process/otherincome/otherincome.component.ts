@@ -322,8 +322,8 @@ export class OtherincomeComponent {
     const worksheet = XLSX.utils.json_to_sheet(templateData);
 
     const workbook: XLSX.WorkBook = {
-      Sheets: { 'otherincome': worksheet },
-      SheetNames: ['otherincome']
+      Sheets: { 'Table': worksheet },
+      SheetNames: ['Table']
     };
 
    // const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
